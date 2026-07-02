@@ -415,7 +415,7 @@ export default function Home() {
                 </p>
               </div>
             </Reveal>
-            <Reveal delay={150}>
+            {/* <Reveal delay={150}>
               <div className="mt-8">
                 <Expandable
                   label="Lire le manifeste complet"
@@ -433,7 +433,7 @@ export default function Home() {
                   </div>
                 </Expandable>
               </div>
-            </Reveal>
+            </Reveal> */}
           </div>
         </section>
 
