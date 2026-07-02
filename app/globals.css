@@ -1,26 +1,346 @@
 @import "tailwindcss";
 
+/* ————————————————————————————————————————————————
+   Palette « cyanotype » :
+   noir bleuté, texte crème, un seul accent — bleu plan technique
+   (le bleu des vrais plans d'ingénierie). Aucun dégradé.
+   NB : --paper = fond, --ink = texte, --blueprint = accent.
+   Changer ces 3 valeurs rethème tout le site. L'accent étant un
+   bleu sombre, le texte posé sur un fond accent est --ink (crème),
+   jamais --paper.
+   ———————————————————————————————————————————————— */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #0b0d0f;
+  --ink: #f2efe6;
+  --blueprint: #3e6df0;
+  --rule: color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-blueprint: var(--blueprint);
+  --color-rule: var(--rule);
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-grotesk), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), "Courier New", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-grotesk), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--blueprint);
+  color: var(--ink);
+}
+
+/* Titres display : Fraunces, optical size auto, axe WONK activé. */
+.display {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-variation-settings: "SOFT" 0, "WONK" 1;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+
+/* ————— Reveal au scroll (IntersectionObserver) ————— */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* ————— Filet d'intitulé qui se trace (scaleX 0 → 1) ————— */
+.rule-draw {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+
+.is-revealed .rule-draw {
+  transform: scaleX(1);
+}
+
+/* ————— Soulignement qui se dessine au survol ————— */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* ————— Bouton : panneau bleu qui glisse de la gauche ————— */
+.cta {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--ink);
+  overflow: hidden;
+  color: var(--ink);
+  transition:
+    color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--blueprint);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cta:hover,
+.cta:focus-visible {
+  color: var(--ink);
+  border-color: var(--blueprint);
+}
+
+.cta:hover::before,
+.cta:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--blueprint);
+  outline-offset: 3px;
+}
+
+.cta-solid {
+  background: var(--blueprint);
+  border-color: var(--blueprint);
+  color: var(--ink);
+}
+
+.cta-solid::before {
+  background: var(--ink);
+}
+
+.cta-solid:hover,
+.cta-solid:focus-visible {
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.cta-arrow {
+  display: inline-block;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cta:hover .cta-arrow,
+.cta:focus-visible .cta-arrow {
+  transform: translateX(6px);
+}
+
+/* ————— Schéma technique du hero —————
+   Les conduites se tracent au chargement (stroke-dashoffset 1 → 0),
+   les nœuds apparaissent en cascade, puis des impulsions (SMIL)
+   circulent en continu du problème vers les solutions. */
+.schema-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: schema-draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes schema-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.schema-node {
+  opacity: 0;
+  animation: schema-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes schema-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ————— Bandeau défilant (marquee) ; en pause au survol ————— */
+.marquee-track {
+  animation: marquee 30s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ————— Mot rotatif du hero (carrousel vertical) ————— */
+.rotator {
+  display: inline-flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 1.5em;
+  vertical-align: bottom;
+}
+
+.rotator-track {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rotator-track > span {
+  display: block;
+  height: 1.5em;
+}
+
+/* ————— Terminal de diagnostic : curseur clignotant ————— */
+.caret {
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ————— Cartes de méthode : spotlight —————
+   Halo bleu plan de 240 px qui suit le curseur (--mx/--my posés
+   en JS), fondu à l'entrée/sortie du survol. */
+.spot-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--blueprint) 9%, transparent),
+    transparent 70%
+  );
+}
+
+.spot-card:hover::after {
+  opacity: 1;
+}
+
+/* ————— Cadre à faisceau —————
+   Un segment bleu plan parcourt le pourtour du bloc en continu :
+   conic-gradient tournant (angle animé via @property), masqué pour
+   ne laisser visible qu'un cadre de 1,5 px. */
+@property --beam {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.beam-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--beam),
+    transparent 0deg,
+    var(--blueprint) 40deg,
+    transparent 80deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: beam-spin 5s linear infinite;
+}
+
+@keyframes beam-spin {
+  to {
+    --beam: 360deg;
+  }
+}
+
+/* Mouvement réduit : tout est visible d'emblée, rien ne bouge. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal,
+  .rule-draw,
+  .link-draw,
+  .cta,
+  .cta::before,
+  .cta-arrow,
+  .rotator-track,
+  .spot-card::after {
+    transition: none;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .rule-draw {
+    transform: scaleX(1);
+  }
+
+  .schema-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .schema-node {
+    animation: none;
+    opacity: 1;
+  }
+
+  .schema-pulse {
+    display: none;
+  }
+
+  .marquee-track {
+    animation: none;
+  }
+
+  .caret {
+    animation: none;
+  }
+
+  .beam-border::before {
+    display: none;
+  }
 }
