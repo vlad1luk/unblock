@@ -1,16 +1,14 @@
+import Link from "next/link";
 import {
-  Expandable,
   Magnetic,
   ReadingProgress,
   Reveal,
   RotatingWord,
-  Terminal,
-  type TermLine,
 } from "./interactions";
 import { ContactForm } from "./contact-form";
-import { Dossiers, type CasType } from "./dossiers";
 import { PhaseCards, type Phase } from "./phase-cards";
 import { Schematic } from "./schematic";
+import { SiteFooter, SiteHeader } from "./site-chrome";
 
 const MAILTO =
   "mailto:vlukyanov2003@gmail.com?subject=Diagnostic%20gratuit%20%E2%80%94%20Unblock";
@@ -32,15 +30,30 @@ const marqueeItems = [
   "DIAGNOSTIC D’OPÉRATIONS",
 ];
 
-const terminalLines: TermLine[] = [
-  { kind: "cmd", text: "unblock diagnostic --sur-place" },
-  { kind: "out", text: "  lecture des opérations .......... OK" },
-  { kind: "out", text: "  entrevues avec l’équipe ......... OK" },
-  { kind: "out", text: "  cartographie des flux ........... OK" },
-  { kind: "warn", text: "saisie double Excel ↔ ERP        ~14 h/sem" },
-  { kind: "warn", text: "commandes retapées trois fois    erreurs récurrentes" },
-  { kind: "warn", text: "aucune visibilité sur la prod    décisions à l’aveugle" },
-  { kind: "done", text: "3 goulots identifiés — cadrage chiffré remis" },
+/* Ce qu'on entend sur le terrain — chaque bulle penche un peu,
+   se redresse au survol, et porte son étiquette de coût. */
+const bulles = [
+  {
+    citation:
+      "Les commandes rentrent par courriel, on les retape dans Excel, puis dans le système comptable. Trois fois la même commande.",
+    etiquette: "des heures perdues chaque semaine",
+    teinte: "bubble-butter",
+    tilt: "-1.5deg",
+  },
+  {
+    citation:
+      "Les retards de production ? On les découvre quand le client appelle pour se plaindre.",
+    etiquette: "décisions à l’aveugle",
+    teinte: "bubble-sage",
+    tilt: "1.2deg",
+  },
+  {
+    citation:
+      "Chaque soumission prend trois heures à monter. La moitié des demandes restent sans réponse.",
+    etiquette: "contrats offerts aux concurrents",
+    teinte: "bubble-coral",
+    tilt: "-1deg",
+  },
 ];
 
 const etapes: Phase[] = [
@@ -66,105 +79,36 @@ const etapes: Phase[] = [
   },
 ];
 
-/* Le manifeste, version condensée — disponible en dépliant. */
-const manifeste = [
-  "Je ne veux pas bâtir une entreprise qui vend de l’IA. Je veux bâtir une entreprise qui résout les problèmes les plus importants des PME. Mon point de départ ne sera jamais la technologie : je veux comprendre comment une entreprise fonctionne, ce qui la ralentit, ce qui lui coûte de l’argent — puis concevoir la meilleure solution possible.",
-  "Parfois ce sera un logiciel sur mesure, une automatisation, un agent IA, une intégration. Parfois, simplement un meilleur processus. Peu importe la technologie : ce qui m’intéresse, c’est le résultat.",
-  "Je commence seul, sur le terrain, auprès des PME de Montréal. Chaque projet doit nous rendre meilleurs. Et si un jour quelqu’un demande qui est capable de comprendre son entreprise et de bâtir exactement ce qu’il lui faut, je veux que mon nom fasse partie des réponses.",
-];
-
-const casTypes: CasType[] = [
-  {
-    id: "DISTRIBUTION",
-    meta: "12 EMPLOYÉS",
-    irritant:
-      "Les commandes arrivent par courriel, sont retapées dans Excel, puis retapées dans le système comptable. Trois saisies pour une seule commande.",
-    calcul: [
-      ["ressaisie par commande", "≈ 12 min"],
-      ["commandes / semaine", "≈ 45"],
-      ["temps perdu / semaine", "≈ 9 h"],
-      ["9 h × 30 $/h × 48 sem", ""],
-    ],
-    total: {
-      label: "COÛT ANNUEL ESTIMÉ",
-      prefix: "≈ ",
-      value: 12960,
-      suffix: " $",
-      note: "+ erreurs de livraison, non chiffrées",
-    },
-    reponse: "INTÉGRATION + AUTOMATISATION",
-    moyens: [
-      "courriel → système, sans ressaisie",
-      "confirmation client automatique",
-      "livré en semaines",
-    ],
-  },
-  {
-    id: "MANUFACTURE",
-    meta: "18 EMPLOYÉS",
-    irritant:
-      "La production se pilote au tableau blanc. Les retards se découvrent quand le client appelle.",
-    calcul: [
-      ["retards découverts trop tard", "≈ 3 / sem"],
-      ["gestion de crise / semaine", "≈ 5 h"],
-      ["5 h × 45 $/h × 48 sem", ""],
-    ],
-    total: {
-      label: "COÛT ANNUEL ESTIMÉ",
-      prefix: "≈ ",
-      value: 10800,
-      suffix: " $",
-      note: "+ commandes perdues, non chiffrées",
-    },
-    reponse: "TABLEAU DE BORD TEMPS RÉEL",
-    moyens: [
-      "état de chaque job en direct",
-      "alerte avant le retard",
-      "écran d’atelier",
-    ],
-  },
-  {
-    id: "SERVICES",
-    meta: "8 EMPLOYÉS",
-    irritant:
-      "Chaque soumission se bâtit à la main en trois heures. Les demandes s’empilent — la moitié reste sans réponse.",
-    calcul: [
-      ["temps par soumission", "≈ 3 h"],
-      ["demandes / mois", "≈ 30"],
-      ["restées sans réponse", "≈ 50 %"],
-    ],
-    total: {
-      label: "SOUMISSIONS JAMAIS ENVOYÉES",
-      prefix: "≈ ",
-      value: 15,
-      suffix: " / mois",
-      note: "chaque soumission non envoyée = contrat offert au concurrent",
-    },
-    reponse: "AGENT IA + GABARITS",
-    moyens: [
-      "brouillon de soumission en 20 min",
-      "aucune demande échappée",
-      "relances automatiques",
-    ],
-  },
-];
-
-function SectionLabel({ index, title }: { index: string; title: string }) {
+/* Pastille numérotée + intitulé : l'en-tête de chaque section. */
+function SectionLabel({
+  index,
+  title,
+  badge = "bg-ink text-paper",
+}: {
+  index: string;
+  title: string;
+  badge?: string;
+}) {
   return (
-    <div className="flex items-center gap-4 font-mono text-xs tracking-[0.25em] text-ink/60">
-      <span className="text-blueprint">§&nbsp;{index}</span>
-      <span>{title}</span>
-      <span aria-hidden className="rule-draw h-px flex-1 bg-ink/30" />
+    <div className="flex items-center gap-3.5">
+      <span
+        className={`flex h-8 w-8 items-center justify-center rounded-full font-mono text-[0.65rem] font-semibold ${badge}`}
+      >
+        {index}
+      </span>
+      <span className="font-mono text-xs tracking-[0.25em] text-ink/60">
+        {title}
+      </span>
     </div>
   );
 }
 
-function CtaDiagnostic({ solid = false }: { solid?: boolean }) {
+function CtaDiagnostic({ ghost = false }: { ghost?: boolean }) {
   return (
     <Magnetic>
       <a
         href={MAILTO}
-        className={`cta ${solid ? "cta-solid" : ""} inline-flex items-center gap-3 px-7 py-4 font-mono text-xs font-medium tracking-[0.15em] uppercase`}
+        className={`cta ${ghost ? "cta-ghost" : ""} inline-flex items-center gap-3 px-7 py-4 font-mono text-xs font-medium tracking-[0.15em] uppercase`}
       >
         Diagnostic gratuit — 30 min
         <span aria-hidden className="cta-arrow">
@@ -177,20 +121,16 @@ function CtaDiagnostic({ solid = false }: { solid?: boolean }) {
 
 function Marquee() {
   return (
-    <div
-      aria-hidden
-      className="marquee overflow-hidden border-y border-rule py-3"
-    >
+    <div aria-hidden className="marquee overflow-hidden py-2">
       <div className="marquee-track flex w-max">
         {[0, 1].map((half) => (
-          <div
-            key={half}
-            className="flex items-center font-mono text-xs tracking-[0.25em] text-ink/70"
-          >
+          <div key={half} className="flex items-center gap-3 pr-3">
             {marqueeItems.map((item) => (
-              <span key={item} className="flex items-center">
-                <span className="px-6">{item}</span>
-                <span className="text-blueprint">⁄</span>
+              <span key={item} className="flex items-center gap-3">
+                <span className="rounded-full border border-rule bg-surface px-4 py-1.5 font-mono text-[0.65rem] tracking-[0.2em] whitespace-nowrap text-ink/70">
+                  {item}
+                </span>
+                <span className="text-accent/70">✳</span>
               </span>
             ))}
           </div>
@@ -204,53 +144,62 @@ export default function Home() {
   return (
     <>
       <ReadingProgress />
-
-      {/* En-tête fixe, papier translucide */}
-      <header className="sticky top-0 z-40 border-b border-rule bg-paper/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4">
-          <a href="#" className="flex items-baseline gap-3">
-            <span className="display text-2xl font-semibold leading-none">
-              Unblock
-            </span>
-            <span className="hidden font-mono text-[0.6rem] tracking-[0.3em] text-ink/60 sm:inline">
-              INGÉNIERIE NUMÉRIQUE
-            </span>
-          </a>
-          <nav className="flex items-center gap-7 font-mono text-[0.65rem] tracking-[0.2em]">
-            <a href="#methode" className="link-draw hidden text-ink/70 sm:inline">
-              MÉTHODE
-            </a>
-            <a href="#manifeste" className="link-draw hidden text-ink/70 sm:inline">
-              MANIFESTE
-            </a>
-            <a
-              href="#contact"
-              className="cta cta-solid px-4 py-2 font-medium uppercase"
-            >
-              Diagnostic gratuit
-            </a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="flex-1">
-        {/* § 00 — Hero façon affiche : titre pleine largeur à ligne
-            décalée, bande de flux panoramique, rangée d'action. */}
+        {/* § 00 — Hero : titre à ligne décalée + schéma de flux animé */}
         <section className="relative">
+          <span
+            aria-hidden
+            className="sparkle top-24 right-10 hidden text-3xl text-butter md:block"
+          >
+            ✳
+          </span>
+          <span
+            aria-hidden
+            className="sparkle top-64 left-8 hidden text-xl text-sage lg:block"
+            style={{ "--sparkle-delay": "1.4s" } as React.CSSProperties}
+          >
+            ❋
+          </span>
+
           <div className="mx-auto max-w-6xl px-6 pt-14 pb-16 lg:pt-20">
-            {/* <Reveal>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2 font-mono text-[0.65rem] tracking-[0.3em] text-ink/60">
+            <Reveal>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2 font-mono text-[0.65rem] tracking-[0.3em] text-ink/55">
                 <span>FIRME D’INGÉNIERIE NUMÉRIQUE — MONTRÉAL, QC</span>
-                <span>DOSSIER Nº 001 — RÉPONSE &lt; 24 H</span>
+                <span className="hidden sm:inline">
+                  PME — RÉPONSE &lt; 24 H
+                </span>
               </div>
-            </Reveal> */}
+            </Reveal>
 
             <Reveal delay={90}>
-              <h1 className="display mt-10 text-[clamp(2.7rem,7vw,5.4rem)] leading-[1.02] font-medium">
-                <span className="block">On débloque ce qui</span>
+              <h1 className="display mt-9 text-[clamp(2.7rem,7vw,5.4rem)] leading-[1.02] font-medium">
+                <span className="block">
+                  On{" "}
+                  <span className="relative inline-block">
+                    débloque
+                    <svg
+                      className="circle-draw"
+                      viewBox="0 0 300 110"
+                      preserveAspectRatio="none"
+                      aria-hidden
+                    >
+                      <path
+                        pathLength={1}
+                        d="M222 14 C 274 22, 294 44, 289 62 C 281 92, 196 106, 132 102 C 62 98, 10 80, 11 52 C 12 22, 84 4, 162 7 C 190 8, 214 11, 230 16"
+                        fill="none"
+                        stroke="var(--accent)"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>{" "}
+                  ce qui
+                </span>
                 <span className="block md:ml-[14%]">
                   ralentit votre entreprise
-                  <span className="text-blueprint">.</span>
+                  <span className="text-accent">.</span>
                 </span>
               </h1>
             </Reveal>
@@ -264,10 +213,10 @@ export default function Home() {
             {/* Sur mobile, la formule remplace la bande de flux */}
             <Reveal delay={220} className="md:hidden">
               <p className="mt-10 font-mono text-sm text-ink/80">
-                <span className="text-blueprint">ƒ</span>(problème) →{" "}
+                <span className="text-accent">ƒ</span>(problème) →{" "}
                 <RotatingWord
                   words={solutions}
-                  className="font-semibold text-blueprint"
+                  className="font-semibold text-accent"
                 />
               </p>
             </Reveal>
@@ -276,20 +225,22 @@ export default function Home() {
               <div className="mt-12 flex flex-wrap items-end justify-between gap-x-12 gap-y-8 border-t border-rule pt-8">
                 <div>
                   <p className="hidden font-mono text-sm text-ink/80 md:block">
-                    <span className="text-blueprint">ƒ</span>(problème) →{" "}
+                    <span className="text-accent">ƒ</span>(problème) →{" "}
                     <RotatingWord
                       words={solutions}
-                      className="font-semibold text-blueprint"
+                      className="font-semibold text-accent"
                     />
                   </p>
                   <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-ink/80">
-                    Diagnostic d’ingénieur, solution sur mesure. Le point de
-                    départ est toujours votre problème — jamais la
-                    technologie.
+                    On comprend votre entreprise,{" "}
+                    <span className="squiggle">
+                      puis on construit ce qu’il lui faut
+                    </span>
+                    .
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-6">
-                  <CtaDiagnostic solid />
+                  <CtaDiagnostic />
                   <a
                     href="#methode"
                     className="link-draw font-mono text-xs tracking-[0.2em] text-ink/80 uppercase"
@@ -304,50 +255,64 @@ export default function Home() {
 
         <Marquee />
 
-        {/* § 01 — Symptômes : le terminal de diagnostic */}
-        <section id="symptomes" className="border-b border-rule">
-          <div className="mx-auto grid max-w-6xl items-center gap-x-16 gap-y-12 px-6 py-24 lg:grid-cols-[1fr_1.1fr]">
-            <div>
-              <Reveal>
-                <SectionLabel index="01" title="SYMPTÔMES" />
-              </Reveal>
-              <Reveal delay={90}>
-                <h2 className="display mt-10 max-w-[18ch] text-[clamp(1.9rem,3.6vw,2.9rem)] leading-[1.12] font-medium">
-                  Vous le vivez déjà. Vous ne l’avez juste pas encore chiffré.
-                </h2>
-                <p className="mt-6 max-w-[50ch] leading-relaxed text-ink/80">
-                  Les heures perdues en double saisie, les commandes retapées,
-                  les décisions prises sans données : chaque irritant a un coût
-                  mensuel précis. Mon travail commence par le mesurer — chez
-                  vous, sur le terrain.
-                </p>
-              </Reveal>
+        {/* § 01 — Symptômes : ce qu'on entend sur le terrain */}
+        <section id="symptomes" className="relative">
+          <div className="mx-auto max-w-6xl px-6 py-24">
+            <Reveal>
+              <SectionLabel index="01" title="SYMPTÔMES" badge="bg-butter text-ink" />
+            </Reveal>
+
+            <Reveal delay={90}>
+              <h2 className="display mt-10 max-w-[22ch] text-[clamp(1.9rem,3.6vw,2.9rem)] leading-[1.12] font-medium">
+                Ça vous dit quelque chose&nbsp;?
+              </h2>
+            </Reveal>
+
+            <div className="mt-12 grid gap-x-6 gap-y-8 md:grid-cols-3">
+              {bulles.map((bulle, i) => (
+                <Reveal key={bulle.etiquette} delay={120 + i * 110}>
+                  <figure
+                    className={`bubble ${bulle.teinte} p-6`}
+                    style={{ "--tilt": bulle.tilt } as React.CSSProperties}
+                  >
+                    <blockquote className="text-[0.95rem] leading-relaxed text-ink/85">
+                      «&nbsp;{bulle.citation}&nbsp;»
+                    </blockquote>
+                    <figcaption className="mt-4">
+                      <span className="inline-block rounded-full bg-surface/80 px-3 py-1 font-mono text-[0.6rem] tracking-[0.12em] text-ink/70 uppercase">
+                        {bulle.etiquette}
+                      </span>
+                    </figcaption>
+                  </figure>
+                </Reveal>
+              ))}
             </div>
-            <Reveal delay={150}>
-              <div className="border border-rule bg-paper shadow-[8px_8px_0_0_var(--rule)]">
-                <div className="flex items-center justify-between border-b border-rule px-4 py-2.5">
-                  <span className="font-mono text-[0.65rem] tracking-[0.2em] text-ink/60">
-                    UNBLOCK — DIAGNOSTIC.LOG
-                  </span>
-                  <span aria-hidden className="flex gap-1.5">
-                    <span className="h-2 w-2 border border-ink/40" />
-                    <span className="h-2 w-2 border border-ink/40" />
-                    <span className="h-2 w-2 bg-blueprint" />
-                  </span>
-                </div>
-                <div className="px-5 py-5">
-                  <Terminal lines={terminalLines} />
-                </div>
+
+            <Reveal delay={200}>
+              <div className="mt-14 flex flex-wrap items-center justify-between gap-x-12 gap-y-6">
+                <p className="max-w-[52ch] text-lg leading-relaxed text-ink/80">
+                  Chaque irritant a un coût mensuel précis. Notre travail
+                  commence par le mesurer — chez vous, sur le terrain,
+                  gratuitement.
+                </p>
+                <CtaDiagnostic ghost />
               </div>
             </Reveal>
           </div>
         </section>
 
-        {/* § 02 — Méthode : quatre cartes, mots-clés seulement */}
-        <section id="methode" className="border-b border-rule">
+        {/* § 02 — Méthode : quatre étapes reliées par un fil */}
+        <section id="methode" className="border-t border-rule">
           <div className="mx-auto max-w-6xl px-6 py-24">
             <Reveal>
-              <SectionLabel index="02" title="MÉTHODE" />
+              <SectionLabel index="02" title="MÉTHODE" badge="bg-sage text-ink" />
+            </Reveal>
+
+            <Reveal delay={90}>
+              <h2 className="display mt-10 max-w-[24ch] text-[clamp(1.9rem,3.6vw,2.9rem)] leading-[1.12] font-medium">
+                Quatre étapes, zéro jargon
+                <span className="text-accent">.</span>
+              </h2>
             </Reveal>
 
             <div className="mt-14">
@@ -355,100 +320,146 @@ export default function Home() {
             </div>
 
             <Reveal delay={100}>
-              <p className="mt-10 flex flex-wrap items-baseline gap-x-6 gap-y-2 font-mono text-[0.65rem] tracking-[0.2em] text-ink/60 uppercase">
-                <span>Option «&nbsp;ne rien construire&nbsp;» incluse</span>
-                <span aria-hidden className="text-blueprint">
-                  ⁄
+              <div className="mt-10 flex flex-wrap items-center gap-3">
+                <span className="rounded-full bg-sage/25 px-4 py-1.5 font-mono text-[0.6rem] tracking-[0.15em] text-ink/70 uppercase">
+                  Option «&nbsp;ne rien construire&nbsp;» incluse
                 </span>
-                <span>Jugé sur le résultat — pas les heures</span>
-              </p>
+                <span className="rounded-full bg-butter/35 px-4 py-1.5 font-mono text-[0.6rem] tracking-[0.15em] text-ink/70 uppercase">
+                  Jugé sur le résultat — pas les heures
+                </span>
+              </div>
             </Reveal>
           </div>
         </section>
 
-        {/* § 03 — Ce qu'on règle : cas types chiffrés, façon dossiers */}
-        <section id="solutions" className="border-b border-rule">
+        {/* § 03 — Études de cas : la preuve, en construction */}
+        <section id="etudes" className="relative border-t border-rule">
           <div className="mx-auto max-w-6xl px-6 py-24">
+            <span
+              aria-hidden
+              className="sparkle top-16 left-1/2 hidden text-xl text-sage lg:block"
+              style={{ "--sparkle-delay": "1.2s" } as React.CSSProperties}
+            >
+              ❋
+            </span>
+
             <Reveal>
-              <SectionLabel index="03" title="CE QU’ON RÈGLE" />
+              <SectionLabel index="03" title="ÉTUDES DE CAS" badge="bg-accent text-paper" />
             </Reveal>
 
             <Reveal delay={90}>
-              <h2 className="display mt-10 max-w-[20ch] text-[clamp(1.9rem,3.6vw,2.9rem)] leading-[1.12] font-medium">
-                Un irritant, ça se calcule
-                <span className="text-blueprint">.</span>
-              </h2>
-            </Reveal>
-
-            <div className="mt-12">
-              <Dossiers cases={casTypes} />
-            </div>
-
-            <Reveal delay={120}>
-              <p className="mt-10 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3 font-mono text-[0.65rem] tracking-[0.2em] text-ink/55 uppercase">
-                <span>
-                  Cas types représentatifs — pas encore des études de cas
-                  clients
-                </span>
-                <a href="#contact" className="link-draw text-blueprint">
-                  Chiffrer votre irritant → diagnostic gratuit
-                </a>
-              </p>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* § 04 — Manifeste : bande discrète, texte intégral replié */}
-        <section id="manifeste" className="border-b border-rule">
-          <div className="mx-auto max-w-6xl px-6 py-16">
-            <Reveal>
-              <SectionLabel index="04" title="MANIFESTE" />
-            </Reveal>
-            <Reveal delay={90}>
-              <div className="mt-10 flex flex-wrap items-baseline justify-between gap-x-16 gap-y-6">
-                <blockquote className="max-w-[46ch] font-serif text-xl leading-relaxed text-ink/85 italic sm:text-2xl">
-                  «&nbsp;Mon point de départ ne sera jamais la technologie.
-                  Mon point de départ sera toujours le problème.&nbsp;»
-                </blockquote>
-                <p className="font-mono text-[0.65rem] tracking-[0.25em] text-ink/60">
-                  VLAD LUKYANOV — FONDATEUR
+              <div className="mt-10 flex flex-wrap items-end justify-between gap-x-16 gap-y-4">
+                <h2 className="display max-w-[20ch] text-[clamp(1.9rem,3.6vw,2.9rem)] leading-[1.12] font-medium">
+                  Les preuves s’écrivent en ce moment
+                  <span className="text-accent">.</span>
+                </h2>
+                <p className="max-w-[40ch] leading-relaxed text-ink/70">
+                  Unblock démarre sur le terrain, auprès des PME de Montréal.
+                  Les premières études de cas — vrais problèmes, vrais
+                  chiffres, avant / après — apparaîtront ici.
                 </p>
               </div>
             </Reveal>
-            {/* <Reveal delay={150}>
-              <div className="mt-8">
-                <Expandable
-                  label="Lire le manifeste complet"
-                  closeLabel="Replier"
-                >
-                  <div className="max-w-3xl pt-8">
-                    {manifeste.map((alinea) => (
-                      <p
-                        key={alinea.slice(0, 24)}
-                        className="border-l border-rule py-3 pl-6 leading-relaxed text-ink/80"
-                      >
-                        {alinea}
-                      </p>
-                    ))}
+
+            <div className="mt-12 grid gap-6 md:grid-cols-3">
+              {/* deux fiches en cours d'écriture */}
+              {[0, 1].map((i) => (
+                <Reveal key={i} delay={120 + i * 110}>
+                  <div className="flex min-h-64 flex-col rounded-3xl border-2 border-dashed border-rule p-7">
+                    <span className="inline-flex w-fit rotate-[-2deg] items-center gap-2 rounded-full bg-butter/50 px-3.5 py-1.5 font-mono text-[0.6rem] tracking-[0.15em] text-ink/75 uppercase">
+                      En cours d’écriture ✍
+                    </span>
+                    <div className="mt-auto space-y-3 pt-10">
+                      <div className="skeleton w-3/4" />
+                      <div className="skeleton w-1/2" />
+                      <div className="skeleton w-2/3" />
+                    </div>
+                    <p className="mt-6 border-t border-dashed border-rule pt-4 font-mono text-[0.6rem] tracking-[0.25em] text-ink/45 uppercase">
+                      Étude de cas Nº 0{i + 1}
+                    </p>
                   </div>
-                </Expandable>
-              </div>
-            </Reveal> */}
+                </Reveal>
+              ))}
+
+              {/* la place réservée au visiteur */}
+              <Reveal delay={340}>
+                <div className="flex min-h-64 flex-col rounded-3xl bg-ink p-7 text-paper">
+                  <span className="inline-flex w-fit rotate-2 items-center rounded-full bg-accent px-3.5 py-1.5 font-mono text-[0.6rem] tracking-[0.15em] text-paper uppercase">
+                    Place libre
+                  </span>
+                  <h3 className="display mt-auto pt-10 text-2xl font-medium">
+                    Votre entreprise ici&nbsp;?
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-paper/75">
+                    Soyez parmi les premières PME débloquées — et la première
+                    étude de cas racontée sur cette page.
+                  </p>
+                  <a
+                    href={MAILTO}
+                    className="cta mt-6 inline-flex w-fit items-center gap-3 px-5 py-3 font-mono text-[0.65rem] font-medium tracking-[0.15em] uppercase"
+                  >
+                    On se parle
+                    <span aria-hidden className="cta-arrow">
+                      →
+                    </span>
+                  </a>
+                </div>
+              </Reveal>
+            </div>
           </div>
         </section>
 
-        {/* § 05 — Contact : gros titre + fiche de requête */}
-        <section id="contact">
+        {/* § 04 — Manifeste : grande carte pastel + lien vers À propos */}
+        <section id="manifeste" className="border-t border-rule">
+          <div className="mx-auto max-w-6xl px-6 py-24">
+            <Reveal>
+              <SectionLabel index="04" title="MANIFESTE" badge="bg-butter text-ink" />
+            </Reveal>
+
+            <Reveal delay={90}>
+              <div className="relative mt-10 rounded-[2.5rem] bg-butter/25 p-8 sm:p-12">
+                <span
+                  aria-hidden
+                  className="display pointer-events-none absolute top-2 left-6 text-[6rem] leading-none text-accent/30 select-none"
+                >
+                  “
+                </span>
+                <blockquote className="display relative max-w-[30ch] text-[clamp(1.5rem,3vw,2.3rem)] leading-[1.25] font-medium text-ink/90">
+                  Mon point de départ ne sera jamais la technologie. Mon point
+                  de départ sera toujours le problème.
+                </blockquote>
+                <p className="mt-6 font-mono text-[0.65rem] tracking-[0.25em] text-ink/60">
+                  VLAD LUKYANOV — FONDATEUR
+                </p>
+                <div className="mt-8">
+                  <Link
+                    href="/a-propos"
+                    className="cta cta-ink inline-flex items-center gap-3 px-6 py-3.5 font-mono text-xs font-medium tracking-[0.15em] uppercase"
+                  >
+                    Faire connaissance avec le fondateur
+                    <span aria-hidden className="cta-arrow">
+                      →
+                    </span>
+                  </Link>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* § 05 — Contact : gros titre + fiche */}
+        <section id="contact" className="border-t border-rule">
           <div className="mx-auto max-w-6xl px-6 py-28">
             <Reveal>
-              <SectionLabel index="05" title="CONTACT" />
+              <SectionLabel index="05" title="CONTACT" badge="bg-accent text-paper" />
             </Reveal>
 
             <div className="mt-12 grid items-start gap-x-16 gap-y-14 lg:grid-cols-[1fr_26rem]">
               <div>
                 <Reveal delay={90}>
                   <h2 className="display max-w-[14ch] text-[clamp(2.4rem,6vw,4.6rem)] leading-[1.05] font-medium">
-                    Qu’est-ce qui vous bloque&nbsp;?
+                    Qu’est-ce qui vous{" "}
+                    <span className="squiggle">bloque</span>&nbsp;?
                   </h2>
                   <p className="mt-7 max-w-[46ch] text-lg leading-relaxed text-ink/80">
                     Deux lignes suffisent. Réponse en moins d’un jour ouvrable
@@ -456,7 +467,7 @@ export default function Home() {
                     honnête de votre situation.
                   </p>
                 </Reveal>
-                {/* <Reveal delay={170}>
+                <Reveal delay={170}>
                   <div className="mt-10 space-y-3 font-mono text-sm">
                     <p>
                       <span className="mr-4 text-[0.6rem] tracking-[0.25em] text-ink/50">
@@ -476,7 +487,7 @@ export default function Home() {
                       Montréal, QC — sur place ou à distance
                     </p>
                   </div>
-                </Reveal> */}
+                </Reveal>
               </div>
 
               <ContactForm />
@@ -485,13 +496,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-rule">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-baseline justify-between gap-x-10 gap-y-3 px-6 py-8 font-mono text-[0.65rem] tracking-[0.2em] text-ink/55">
-          <span>© 2026 UNBLOCK — FIRME D’INGÉNIERIE NUMÉRIQUE</span>
-          <span>MONTRÉAL, QUÉBEC — 45.5019° N / 73.5674° O</span>
-          <span>CONÇU ET BÂTI À MONTRÉAL</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

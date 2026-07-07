@@ -11,10 +11,10 @@ function outputPath(midY: number) {
 }
 
 /**
- * Schéma de flux panoramique façon plan technique :
- * PROBLÈME → UNBLOCK → solutions. Les conduites se tracent au
- * chargement, les nœuds apparaissent en cascade, puis des impulsions
- * circulent en continu (SMIL). Décoratif : le contenu est repris
+ * Schéma de flux panoramique : PROBLÈME → UNBLOCK → solutions.
+ * Les conduites se tracent au chargement, les nœuds apparaissent en
+ * cascade, puis des impulsions circulent en continu (SMIL). Survoler
+ * une solution allume sa branche. Décoratif : le contenu est repris
  * dans le texte de la page.
  */
 export function Schematic({ className = "" }: { className?: string }) {
@@ -28,46 +28,16 @@ export function Schematic({ className = "" }: { className?: string }) {
       aria-hidden
       role="presentation"
     >
-      {/* repères de coin */}
-      {[
-        [12, 12],
-        [1108, 12],
-        [12, 388],
-        [1108, 388],
-      ].map(([x, y]) => (
-        <path
-          key={`${x}-${y}`}
-          d={`M${x - 6},${y} H${x + 6} M${x},${y - 6} V${y + 6}`}
-          stroke={inkFaint}
-          strokeWidth="1"
-        />
-      ))}
-
-      <text x="28" y="20" fontFamily={mono} fontSize="10" letterSpacing="2" fill={inkFaint}>
-        FIG. 01 — FLUX D’INGÉNIERIE
-      </text>
-      <text x="1092" y="20" textAnchor="end" fontFamily={mono} fontSize="10" letterSpacing="2" fill={inkFaint}>
-        RÉV. A — 2026
-      </text>
-
-      {/* conduites */}
-      <g fill="none" stroke="var(--blueprint)" strokeWidth="1.25">
-        <path
-          className="schema-path"
-          pathLength={1}
-          d="M164,200 H420"
-          style={{ animationDelay: "0.2s" }}
-        />
-        {outputs.map((o, i) => (
-          <path
-            key={o.label}
-            className="schema-path"
-            pathLength={1}
-            d={outputPath(o.midY)}
-            style={{ animationDelay: `${0.5 + i * 0.12}s` }}
-          />
-        ))}
-      </g>
+      {/* conduite d'entrée */}
+      <path
+        className="schema-path"
+        pathLength={1}
+        d="M164,200 H420"
+        fill="none"
+        stroke="var(--accent)"
+        strokeWidth="1.25"
+        style={{ animationDelay: "0.2s" }}
+      />
 
       <text
         x="292"
@@ -76,14 +46,23 @@ export function Schematic({ className = "" }: { className?: string }) {
         fontFamily={mono}
         fontSize="9"
         letterSpacing="2"
-        fill="var(--blueprint)"
+        fill="var(--accent)"
       >
         DIAGNOSTIC
       </text>
 
       {/* nœud d'entrée */}
       <g className="schema-node">
-        <rect x="24" y="168" width="140" height="64" rx="2" fill="none" stroke="var(--ink)" strokeWidth="1" />
+        <rect
+          x="24"
+          y="168"
+          width="140"
+          height="64"
+          rx="18"
+          fill="var(--surface)"
+          stroke="var(--ink)"
+          strokeWidth="1"
+        />
         <text x="94" y="196" textAnchor="middle" fontFamily={mono} fontSize="12" fontWeight="600" letterSpacing="2.5" fill="var(--ink)">
           PROBLÈME
         </text>
@@ -94,17 +73,18 @@ export function Schematic({ className = "" }: { className?: string }) {
 
       {/* unité centrale */}
       <g className="schema-node" style={{ animationDelay: "0.3s" }}>
-        {/* broches */}
-        {[440, 470, 500, 530, 560].map((x) => (
-          <path
-            key={x}
-            d={`M${x},112 V120 M${x},280 V288`}
-            stroke={inkFaint}
-            strokeWidth="1"
-          />
-        ))}
-        <rect x="420" y="120" width="160" height="160" rx="4" fill="var(--blueprint)" />
-        <rect x="430" y="130" width="140" height="140" rx="2" fill="none" stroke="var(--ink)" strokeOpacity="0.35" strokeWidth="1" />
+        <rect x="420" y="120" width="160" height="160" rx="28" fill="var(--accent)" />
+        <rect
+          x="430"
+          y="130"
+          width="140"
+          height="140"
+          rx="20"
+          fill="none"
+          stroke="var(--paper)"
+          strokeOpacity="0.4"
+          strokeWidth="1"
+        />
         <text
           x="500"
           y="182"
@@ -112,52 +92,62 @@ export function Schematic({ className = "" }: { className?: string }) {
           fontFamily="var(--font-fraunces), serif"
           fontStyle="italic"
           fontSize="26"
-          fill="var(--ink)"
+          fill="var(--paper)"
         >
           ƒ
         </text>
-        <text x="500" y="210" textAnchor="middle" fontFamily={mono} fontSize="13" fontWeight="600" letterSpacing="3.5" fill="var(--ink)">
+        <text x="500" y="210" textAnchor="middle" fontFamily={mono} fontSize="13" fontWeight="600" letterSpacing="3.5" fill="var(--paper)">
           UNBLOCK
         </text>
-        <text x="500" y="228" textAnchor="middle" fontFamily={mono} fontSize="8" letterSpacing="2" fill="var(--ink)" fillOpacity="0.7">
+        <text x="500" y="228" textAnchor="middle" fontFamily={mono} fontSize="8" letterSpacing="2" fill="var(--paper)" fillOpacity="0.85">
           INGÉNIERIE NUMÉRIQUE
         </text>
       </g>
 
-      {/* nœuds de sortie */}
+      {/* branches de sortie : conduite + fiche, réactives au survol */}
       {outputs.map((o, i) => (
-        <g
-          key={o.label}
-          className="schema-node"
-          style={{ animationDelay: `${0.6 + i * 0.1}s` }}
-        >
-          <rect
-            x="940"
-            y={o.midY - 24}
-            width="156"
-            height="48"
-            rx="2"
-            fill="var(--paper)"
-            stroke={inkFaint}
-            strokeWidth="1"
+        <g key={o.label} className="schema-branch">
+          <path
+            className="schema-path"
+            pathLength={1}
+            d={outputPath(o.midY)}
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="1.25"
+            style={{ animationDelay: `${0.5 + i * 0.12}s` }}
           />
-          <text
-            x="1018"
-            y={o.midY + 3.5}
-            textAnchor="middle"
-            fontFamily={mono}
-            fontSize="9.5"
-            letterSpacing="1.5"
-            fill="var(--ink)"
+          <g
+            className="schema-node"
+            style={{ animationDelay: `${0.6 + i * 0.1}s` }}
           >
-            {o.label}
-          </text>
+            <rect
+              x="940"
+              y={o.midY - 24}
+              width="156"
+              height="48"
+              rx="16"
+              fill="var(--surface)"
+              stroke={inkFaint}
+              strokeWidth="1"
+            />
+            <text
+              x="1018"
+              y={o.midY + 3.5}
+              textAnchor="middle"
+              fontFamily={mono}
+              fontSize="9.5"
+              letterSpacing="1.5"
+              fill="var(--ink)"
+            >
+              {o.label}
+            </text>
+          </g>
         </g>
       ))}
 
       {/* impulsions */}
       <g className="schema-pulse">
-        <circle r="4" fill="var(--blueprint)">
+        <circle r="4" fill="var(--accent)">
           <animateMotion
             dur="1.8s"
             begin="1.4s"
@@ -166,7 +156,7 @@ export function Schematic({ className = "" }: { className?: string }) {
           />
         </circle>
         {outputs.map((o, i) => (
-          <circle key={o.label} r="4" fill="var(--blueprint)">
+          <circle key={o.label} r="4" fill="var(--accent)">
             <animateMotion
               dur="3s"
               begin={`${1.6 + i * 0.55}s`}

@@ -63,7 +63,7 @@ export function Reveal({
 }
 
 /**
- * Fil de lecture : trait de 2 px bleu plan fixé en haut de page,
+ * Fil de lecture : trait de 2 px corail fixé en haut de page,
  * dont la largeur suit la progression du défilement.
  */
 export function ReadingProgress() {
@@ -88,7 +88,7 @@ export function ReadingProgress() {
     <div
       ref={ref}
       aria-hidden
-      className="fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-blueprint"
+      className="fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-accent"
       style={{ transform: "scaleX(0)" }}
     />
   );
@@ -129,125 +129,6 @@ export function RotatingWord({
     </span>
   );
 }
-
-export type TermLine = {
-  kind: "cmd" | "out" | "warn" | "done";
-  text: string;
-};
-
-/**
- * Terminal de diagnostic : quand la fenêtre entre dans le viewport,
- * les commandes se tapent caractère par caractère et les résultats
- * tombent ligne par ligne. Curseur bloc clignotant en fin de frappe.
- */
-export function Terminal({ lines }: { lines: TermLine[] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState({ line: 0, char: 0 });
-  const [started, setStarted] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setStarted(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.35 },
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!started) return;
-
-    if (prefersReducedMotion()) {
-      const id = window.setTimeout(
-        () => setPos({ line: lines.length, char: 0 }),
-        0,
-      );
-      return () => clearTimeout(id);
-    }
-
-    let line = 0;
-    let char = 0;
-    let timer = 0;
-
-    const tick = () => {
-      const current = lines[line];
-      if (!current) return;
-
-      if (current.kind === "cmd" && char < current.text.length) {
-        char += 1;
-        setPos({ line, char });
-        timer = window.setTimeout(tick, 26);
-      } else {
-        line += 1;
-        char = 0;
-        setPos({ line, char });
-        timer = window.setTimeout(tick, current.kind === "cmd" ? 420 : 190);
-      }
-    };
-
-    timer = window.setTimeout(tick, 400);
-    return () => clearTimeout(timer);
-  }, [started, lines]);
-
-  const done = pos.line >= lines.length;
-
-  return (
-    <div
-      ref={ref}
-      className="font-mono text-[13px] leading-7 sm:text-sm"
-      style={{ minHeight: `${lines.length * 1.75}rem` }}
-    >
-      {lines.slice(0, pos.line + 1).map((line, i) => {
-        const isTyping = i === pos.line;
-        if (isTyping && line.kind !== "cmd") return null;
-        const text = isTyping ? line.text.slice(0, pos.char) : line.text;
-        return (
-          <div key={i} className="whitespace-pre-wrap">
-            {line.kind === "cmd" && (
-              <span className="text-blueprint">${" "}</span>
-            )}
-            {line.kind === "warn" && (
-              <span className="text-blueprint">!{" "}</span>
-            )}
-            {line.kind === "done" && (
-              <span className="text-blueprint">→{" "}</span>
-            )}
-            <span
-              className={
-                line.kind === "out"
-                  ? "text-ink/60"
-                  : line.kind === "done"
-                    ? "font-semibold text-blueprint"
-                    : "text-ink"
-              }
-            >
-              {text}
-            </span>
-            {isTyping && !done && (
-              <span className="caret text-blueprint">▊</span>
-            )}
-          </div>
-        );
-      })}
-      {done && (
-        <div>
-          <span className="text-blueprint">$ </span>
-          <span className="caret text-blueprint">▊</span>
-        </div>
-      )}
-    </div>
-  );
-}
-
 
 /**
  * Bouton magnétique : l'élément suit légèrement le curseur
@@ -303,7 +184,7 @@ export function Expandable({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="link-draw cursor-pointer font-mono text-xs tracking-[0.2em] text-blueprint uppercase"
+        className="link-draw cursor-pointer font-mono text-xs tracking-[0.2em] text-accent uppercase"
       >
         {open ? `− ${closeLabel}` : `+ ${label}`}
       </button>
