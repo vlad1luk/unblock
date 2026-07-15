@@ -362,24 +362,52 @@ export default function Home() {
             </Reveal>
 
             <div className="mt-12 grid gap-6 md:grid-cols-3">
-              {/* deux fiches en cours d'écriture */}
-              {[0, 1].map((i) => (
-                <Reveal key={i} delay={120 + i * 110}>
-                  <div className="flex min-h-64 flex-col rounded-3xl border-2 border-dashed border-rule p-7">
-                    <span className="inline-flex w-fit rotate-[-2deg] items-center gap-2 rounded-full bg-butter/50 px-3.5 py-1.5 font-mono text-[0.6rem] tracking-[0.15em] text-ink/75 uppercase">
-                      En cours d’écriture ✍
+              {/* étude de cas réelle */}
+              <Reveal delay={120}>
+                <Link
+                  href="/etudes-de-cas/rs-de-ewool"
+                  className="group flex min-h-64 flex-col rounded-3xl border border-rule bg-surface p-7 shadow-[0_10px_30px_-24px_rgba(0,0,0,0.4)] transition-all duration-300 hover:-translate-y-1 hover:border-accent/40"
+                >
+                  <span className="inline-flex w-fit items-center gap-2 rounded-full bg-sage/25 px-3.5 py-1.5 font-mono text-[0.6rem] tracking-[0.15em] text-ink/75 uppercase">
+                    ewool · RS&DE
+                  </span>
+                  <h3 className="display mt-6 text-xl leading-snug font-medium">
+                    Automatiser la traçabilité documentaire pour les crédits
+                    RS&DE
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-ink/70">
+                    Un système qui relie automatiquement courriels et pièces
+                    jointes aux bons projets de recherche — traçable en
+                    secondes plutôt qu’en heures lors d’un audit.
+                  </p>
+                  <span className="mt-auto inline-flex items-center gap-2 border-t border-rule pt-6 font-mono text-[0.65rem] tracking-[0.15em] text-accent uppercase">
+                    Lire l’étude complète
+                    <span
+                      aria-hidden
+                      className="transition-transform duration-300 group-hover:translate-x-1"
+                    >
+                      →
                     </span>
-                    <div className="mt-auto space-y-3 pt-10">
-                      <div className="skeleton w-3/4" />
-                      <div className="skeleton w-1/2" />
-                      <div className="skeleton w-2/3" />
-                    </div>
-                    <p className="mt-6 border-t border-dashed border-rule pt-4 font-mono text-[0.6rem] tracking-[0.25em] text-ink/45 uppercase">
-                      Étude de cas Nº 0{i + 1}
-                    </p>
+                  </span>
+                </Link>
+              </Reveal>
+
+              {/* la prochaine, en cours d'écriture */}
+              <Reveal delay={230}>
+                <div className="flex min-h-64 flex-col rounded-3xl border-2 border-dashed border-rule p-7">
+                  <span className="inline-flex w-fit rotate-[-2deg] items-center gap-2 rounded-full bg-butter/50 px-3.5 py-1.5 font-mono text-[0.6rem] tracking-[0.15em] text-ink/75 uppercase">
+                    En cours d’écriture ✍
+                  </span>
+                  <div className="mt-auto space-y-3 pt-10">
+                    <div className="skeleton w-3/4" />
+                    <div className="skeleton w-1/2" />
+                    <div className="skeleton w-2/3" />
                   </div>
-                </Reveal>
-              ))}
+                  <p className="mt-6 border-t border-dashed border-rule pt-4 font-mono text-[0.6rem] tracking-[0.25em] text-ink/45 uppercase">
+                    Étude de cas Nº 02
+                  </p>
+                </div>
+              </Reveal>
 
               {/* la place réservée au visiteur */}
               <Reveal delay={340}>

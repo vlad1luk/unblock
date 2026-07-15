@@ -12,49 +12,46 @@ export const metadata: Metadata = {
 const MAILTO =
   "mailto:vlukyanov2003@gmail.com?subject=Diagnostic%20gratuit%20%E2%80%94%20Unblock";
 
-/* ✎ À COMPLÉTER : remplace ces entrées par ton vrai parcours.
-   Mets `placeholder: false` (ou retire la propriété) quand
-   l'entrée est réelle. `actif` remplit le point de la ligne de
-   temps en corail. */
-const etudes = [
+/* ✎ Ajuste les périodes exactes (années précises) au besoin —
+   le reste est déjà à jour. `actif` remplit le nœud de la ligne
+   de temps en accent ; `type` choisit le badge (EXPÉRIENCE ou
+   FORMATION). Garde l'ordre du plus récent au plus ancien. */
+const parcours = [
   {
-    periode: "20XX — 20XX",
-    titre: "Ton programme d’études",
-    lieu: "Université ou école, ville",
-    placeholder: true,
+    periode: "2026 — présent",
+    titre: "Fondateur",
+    lieu: "Unblock, Montréal",
+    type: "EXPÉRIENCE",
+    actif: true,
+  },
+  {
+    periode: "En cours",
+    titre: "Développeur logiciel",
+    lieu: "ewool",
+    type: "EXPÉRIENCE",
     actif: false,
   },
   {
-    periode: "20XX",
-    titre: "Formation ou certification",
-    lieu: "Établissement",
-    placeholder: true,
+    periode: "En cours",
+    titre: "Co-fondateur",
+    lieu: "Nedexia",
+    type: "EXPÉRIENCE",
+    actif: false,
+  },
+  {
+    periode: "En cours",
+    titre: "Baccalauréat en génie logiciel",
+    lieu: "École de technologie supérieure (ÉTS), Montréal",
+    type: "FORMATION",
     actif: false,
   },
 ];
 
-const experiences = [
-  {
-    periode: "2026 — …",
-    titre: "Fondateur, Unblock",
-    lieu: "Montréal, QC",
-    placeholder: false,
-    actif: true,
-  },
-  {
-    periode: "20XX — 20XX",
-    titre: "Ton rôle précédent",
-    lieu: "Entreprise",
-    placeholder: true,
-    actif: false,
-  },
-  {
-    periode: "20XX — 20XX",
-    titre: "Autre expérience pertinente",
-    lieu: "Entreprise ou contexte",
-    placeholder: true,
-    actif: false,
-  },
+/* Trois ancrages du profil — formation, terrain, entrepreneuriat. */
+const credentials = [
+  { label: "ÉTS MONTRÉAL", detail: "Génie logiciel" },
+  { label: "EWOOL", detail: "Développeur" },
+  { label: "NEDEXIA", detail: "Co-fondateur" },
 ];
 
 const principes = [
@@ -78,42 +75,54 @@ const principes = [
   },
 ];
 
-function Timeline({
-  titre,
-  items,
+function ParcoursBadge({
+  item,
+  ink = false,
 }: {
-  titre: string;
-  items: typeof experiences;
+  item: (typeof parcours)[number];
+  ink?: boolean;
 }) {
   return (
-    <div>
-      <h3 className="font-mono text-[0.65rem] tracking-[0.3em] text-ink/55">
-        {titre}
-      </h3>
-      <ul className="mt-8 space-y-10 border-l-2 border-rule pl-8">
-        {items.map((item) => (
-          <li key={item.titre} className="relative">
-            <span
-              aria-hidden
-              className={`absolute top-1 -left-[2.45rem] h-4 w-4 rounded-full border-2 ${
-                item.actif
-                  ? "border-accent bg-accent"
-                  : "border-accent/60 bg-paper"
-              }`}
-            />
-            <p className="font-mono text-[0.65rem] tracking-[0.2em] text-ink/50">
-              {item.periode}
-            </p>
-            <p className="mt-1.5 text-lg font-medium">{item.titre}</p>
-            <p className="mt-0.5 text-sm text-ink/60">
-              {item.lieu}
-              {item.placeholder && (
-                <span className="text-ink/40 italic"> — à compléter</span>
-              )}
-            </p>
-          </li>
-        ))}
-      </ul>
+    <span
+      className={`w-fit rounded-full px-2.5 py-0.5 font-mono text-[0.55rem] tracking-[0.15em] uppercase ${
+        ink
+          ? "bg-paper/15 text-paper/85"
+          : item.type === "FORMATION"
+            ? "bg-butter/35 text-ink/70"
+            : "bg-sage/25 text-ink/70"
+      }`}
+    >
+      {item.type}
+    </span>
+  );
+}
+
+/* Carte du poste actuel : bandeau pleine largeur, encre foncée. */
+function ParcoursFeature({ item }: { item: (typeof parcours)[number] }) {
+  return (
+    <div className="flex flex-col gap-6 rounded-3xl bg-ink p-7 text-paper transition-transform duration-300 hover:-translate-y-1 sm:p-8 md:flex-row md:items-center md:justify-between">
+      <div>
+        <ParcoursBadge item={item} ink />
+        <p className="display mt-4 text-2xl font-medium">{item.titre}</p>
+        <p className="mt-1.5 text-sm text-paper/70">{item.lieu}</p>
+      </div>
+      <span className="shrink-0 font-mono text-[0.65rem] tracking-[0.2em] text-paper/50 uppercase">
+        {item.periode}
+      </span>
+    </div>
+  );
+}
+
+/* Cartes secondaires : même langage que les « Trois principes ». */
+function ParcoursCard({ item }: { item: (typeof parcours)[number] }) {
+  return (
+    <div className="flex h-full flex-col rounded-3xl border border-rule bg-surface p-7 shadow-[0_10px_30px_-24px_rgba(0,0,0,0.4)] transition-transform duration-300 hover:-translate-y-1">
+      <ParcoursBadge item={item} />
+      <p className="display mt-5 text-xl font-medium">{item.titre}</p>
+      <p className="mt-1.5 text-sm text-ink/60">{item.lieu}</p>
+      <p className="mt-auto pt-6 font-mono text-[0.6rem] tracking-[0.2em] text-ink/45 uppercase">
+        {item.periode}
+      </p>
     </div>
   );
 }
@@ -159,6 +168,36 @@ export default function APropos() {
               </div>
             </Reveal>
 
+            <Reveal delay={230}>
+              <p className="mt-8 max-w-[62ch] leading-relaxed text-ink/75">
+                Je suis étudiant en génie logiciel à l’ÉTS, à Montréal — et en
+                parallèle, développeur chez ewool et co-fondateur de Nedexia.
+                Cette double vie, entre formation technique rigoureuse et
+                rythme d’entreprise réelle, c’est exactement l’angle
+                qu’Unblock met au service des PME&nbsp;: quelqu’un qui a les
+                mains dans le code autant que dans la compréhension d’un
+                problème d’affaires.
+              </p>
+            </Reveal>
+
+            <Reveal delay={280}>
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                {credentials.map((c) => (
+                  <span
+                    key={c.label}
+                    className="inline-flex items-center gap-2 rounded-full border border-rule bg-surface px-4 py-2 font-mono text-[0.6rem] tracking-[0.15em] text-ink/70"
+                  >
+                    <span aria-hidden className="text-accent">
+                      ●
+                    </span>
+                    {c.label}
+                    <span className="text-ink/35">⁄</span>
+                    {c.detail}
+                  </span>
+                ))}
+              </div>
+            </Reveal>
+
             {/* Bande vidéo panoramique.
                 ✎ Pour ajouter ta vidéo : dépose le fichier dans /public
                 (ex. presentation.mp4) et remplace le <div> ci-dessous par :
@@ -167,7 +206,7 @@ export default function APropos() {
                   className="aspect-video w-full rounded-[2rem] bg-ink object-cover md:aspect-[21/9]"
                   src="/presentation.mp4"
                 /> */}
-            <Reveal delay={280}>
+            <Reveal delay={370}>
               <div className="relative mt-12 flex aspect-video flex-col items-center justify-center gap-5 overflow-hidden rounded-[2rem] bg-ink md:aspect-[21/9]">
                 <span
                   aria-hidden
@@ -188,7 +227,7 @@ export default function APropos() {
             </Reveal>
 
             {/* Fiche express, façon fiche technique */}
-            <Reveal delay={340}>
+            <Reveal delay={430}>
               <dl className="mt-10 grid divide-y divide-rule border-y border-rule font-mono text-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                 <div className="py-4 sm:pr-8">
                   <dt className="text-[0.6rem] tracking-[0.25em] text-ink/50">
@@ -274,7 +313,7 @@ export default function APropos() {
           </div>
         </section>
 
-        {/* Parcours : lignes de temps à nœuds */}
+        {/* Parcours : bandeau du poste actuel + grille de cartes */}
         <section>
           <div className="mx-auto max-w-6xl px-6 py-24">
             <Reveal>
@@ -283,13 +322,18 @@ export default function APropos() {
               </h2>
             </Reveal>
 
-            <div className="mt-14 grid gap-x-20 gap-y-16 md:grid-cols-2">
+            <div className="mt-10 space-y-5">
               <Reveal delay={100}>
-                <Timeline titre="FORMATION" items={etudes} />
+                <ParcoursFeature item={parcours[0]} />
               </Reveal>
-              <Reveal delay={190}>
-                <Timeline titre="EXPÉRIENCE" items={experiences} />
-              </Reveal>
+
+              <div className="grid gap-5 sm:grid-cols-3">
+                {parcours.slice(1).map((item, i) => (
+                  <Reveal key={item.titre} delay={190 + i * 90}>
+                    <ParcoursCard item={item} />
+                  </Reveal>
+                ))}
+              </div>
             </div>
           </div>
         </section>

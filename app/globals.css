@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
 /* ————————————————————————————————————————————————
-   Palette « crème & corail » :
-   fond crème chaud, encre brun-noir, accent corail — plus deux
-   pastels d'appoint (sauge, beurre) pour les touches sucrées.
-   NB : --paper = fond, --surface = fiches/cartes, --ink = texte,
-   --accent = corail. Changer ces valeurs rethème tout le site.
-   Le texte posé sur un fond accent est --paper, jamais --ink.
+   Palette « brume & prune » :
+   fond brume très pâle, encre presque noire à pointe violette,
+   accent prune — plus deux pastels d'appoint (sauge, beurre) pour
+   les touches de couleur. NB : --paper = fond, --surface =
+   fiches/cartes, --ink = texte, --accent = prune. Changer ces
+   valeurs rethème tout le site. Le texte posé sur un fond accent
+   est --paper, jamais --ink.
    ———————————————————————————————————————————————— */
 :root {
-  --paper: #fbf5ec;
+  --paper: #f3f1f5;
   --surface: #ffffff;
-  --ink: #37322b;
-  --accent: #e05d3d;
-  --sage: #83b692;
-  --butter: #f4c55c;
+  --ink: #2b2830;
+  --accent: #79486c;
+  --sage: #9fbfae;
+  --butter: #e8c27a;
   --rule: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
@@ -87,7 +88,7 @@ body {
 
 /* ————— Soulignement gribouillis, pour les mots câlins ————— */
 .squiggle {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='6' viewBox='0 0 14 6'%3E%3Cpath d='M0 3 Q 3.5 0 7 3 T 14 3' fill='none' stroke='%23e05d3d' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='6' viewBox='0 0 14 6'%3E%3Cpath d='M0 3 Q 3.5 0 7 3 T 14 3' fill='none' stroke='%2379486c' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
   background-position: 0 100%;
   background-size: 14px 6px;
