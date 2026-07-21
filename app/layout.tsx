@@ -1,29 +1,62 @@
-import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const display = Archivo({
+  variable: "--font-display",
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz", "SOFT", "WONK"],
+  weight: ["500", "600", "700"],
 });
 
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
+const body = IBM_Plex_Sans({
+  variable: "--font-body",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-grotesk",
+const mono = IBM_Plex_Mono({
+  variable: "--font-utility",
   subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
+const title = "Unblock — Firme d’ingénierie numérique à Montréal";
+const description =
+  "Unblock aide les PME québécoises à mesurer et résoudre ce qui ralentit leurs opérations. Diagnostic gratuit de 30 minutes, solution à portée fixe et résultat documenté.";
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
+
 export const metadata: Metadata = {
-  title: "Unblock — Firme d'ingénierie numérique | Montréal",
-  description:
-    "Unblock aide les PME québécoises à résoudre leurs problèmes opérationnels les plus coûteux. Diagnostic d'abord, solution ensuite : logiciel sur mesure, automatisation, agent IA, intégration ou meilleur processus. Diagnostic gratuit de 30 minutes.",
+  metadataBase: new URL(siteUrl),
+  title,
+  description,
+  applicationName: "Unblock",
+  keywords: [
+    "ingénierie numérique",
+    "PME Québec",
+    "automatisation",
+    "logiciel sur mesure",
+    "diagnostic d’opérations",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "fr_CA",
+    siteName: "Unblock",
+    title,
+    description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0E1420",
 };
 
 export default function RootLayout({
@@ -32,11 +65,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="fr"
-      className={`${fraunces.variable} ${plexMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col">{children}</body>
+    <html lang="fr" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
